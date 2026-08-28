@@ -1,0 +1,1 @@
+export const t=(loader)=>loader();
