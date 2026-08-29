@@ -67,7 +67,33 @@ document.getElementById("ga-admin-clear").onclick=()=>{if(confirm("Apagar todos 
 addEventListener("keydown",event=>{if(event.ctrlKey&&event.shiftKey&&event.key.toLowerCase()==="r"){event.preventDefault();toggleAdmin()}if(event.key==="Escape"&&admin.classList.contains("open"))toggleAdmin(false)});
 
 
-import('./assets/js/game.js');
+try {
+  const [framework,game,audio]=await Promise.all([
+    import('./assets/js/framework.js'),
+    import('./assets/js/game.js'),
+    import('./assets/js/audio.js')
+  ]);
+  const React=framework.i();
+  const ReactDom=framework.t();
+  function AudioController(){
+    const [enabled,setEnabled]=React.useState(true);
+    React.useEffect(()=>{
+      const stored=localStorage.getItem('ga-audio-enabled')!=='false';
+      setEnabled(stored);audio.t(stored);
+      const handle=(event)=>{if(event.target?.closest?.('button,[role="button"]')){audio.i();audio.n();}};
+      document.addEventListener('pointerdown',handle,true);
+      return()=>document.removeEventListener('pointerdown',handle,true);
+    },[]);
+    return React.createElement('button',{className:'game-audio-toggle',onClick:()=>{const next=!enabled;setEnabled(next);audio.t(next);localStorage.setItem('ga-audio-enabled',String(next));},'aria-label':enabled?'Desativar sons do jogo':'Ativar sons do jogo',title:enabled?'Som ligado':'Som desligado'},enabled?'🔊':'🔇',React.createElement('span',null,enabled?'SOM':'MUDO'));
+  }
+  ReactDom.hydrateRoot(document.getElementById('root'),React.createElement(React.Fragment,null,React.createElement(AudioController),React.createElement(game.default)));
+}catch(error){
+  console.error(error);
+  const panel=document.getElementById('ga-offline-error');
+  if(panel)panel.hidden=false;
+  const detail=document.getElementById('ga-offline-error-detail');
+  if(detail)detail.textContent=error?.message||String(error);
+}
 </script>
 </body>
 </html>
